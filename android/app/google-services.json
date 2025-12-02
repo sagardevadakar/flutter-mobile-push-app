@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "519303973856",
+    "project_id": "epcvip-mobile-push",
+    "storage_bucket": "epcvip-mobile-push.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:519303973856:android:4bb20168705d1189b6f985",
+        "android_client_info": {
+          "package_name": "com.epcvip.epcvip_notification_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTanWVjWQE-5F1s7BJ8w9ee3z8ZzN4lLo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

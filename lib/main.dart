@@ -1,155 +1,154 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart'; // For kIsWeb
-import 'dart:io'; // For Platform
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'firebase_options.dart';
-import 'components/in_app_notification.dart';
+import 'ui/home_page.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  runApp(MyApp());
+/// Background Handler
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  debugPrint("📩 Background Msg: ${message.data}");
 }
 
+/// Navigation Key
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+/// ------------------------------------------------------------
+/// MAIN
+/// ------------------------------------------------------------
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // Tap when app was fully closed
+  RemoteMessage? initialMessage =
+      await FirebaseMessaging.instance.getInitialMessage();
+
+  runApp(MyApp(initialMessage: initialMessage));
+}
+
+/// ------------------------------------------------------------
+/// ROOT APP
+/// ------------------------------------------------------------
 class MyApp extends StatefulWidget {
+  final RemoteMessage? initialMessage;
+
+  const MyApp({super.key, this.initialMessage});
+
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  RemoteMessage? _notification;
-  String? _fcmToken;
+  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+
+  static const String fallbackUrl = "https://www.redarrowloans.net/";
 
   @override
   void initState() {
     super.initState();
-    _setupFCM();
+    _requestPermissions();
+    _getFCMToken();
+    _listenToMessages();
+
+    // Handle TAP when app was terminated
+    if (widget.initialMessage != null) {
+      debugPrint("🚀 App launched by tapping notification");
+      _openURLFromMessage(widget.initialMessage!);
+    }
   }
 
-  Future<void> _setupFCM() async {
-    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-      await FirebaseMessaging.instance.requestPermission();
+  /// ------------------------------------------------------------
+  /// PERMISSIONS
+  /// ------------------------------------------------------------
+  Future<void> _requestPermissions() async {
+    await _messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+  }
 
-      try {
-        final token = await FirebaseMessaging.instance.getToken();
-        print("📱 FCM Token: $token");
-        setState(() {
-          _fcmToken = token;
-        });
-      } catch (e) {
-        print("FCM token not available: $e");
+  /// ------------------------------------------------------------
+  /// FCM TOKEN
+  /// ------------------------------------------------------------
+  Future<void> _getFCMToken() async {
+    final token = await _messaging.getToken();
+    debugPrint("🔑 FCM TOKEN = $token");
+
+    _messaging.onTokenRefresh.listen(
+      (newToken) => debugPrint("♻️ Token Refreshed: $newToken"),
+    );
+  }
+
+  /// ------------------------------------------------------------
+  /// LISTEN TO NOTIFICATION EVENTS
+  /// ------------------------------------------------------------
+  void _listenToMessages() {
+    // Foreground
+    FirebaseMessaging.onMessage.listen((message) {
+      debugPrint("📩 Foreground: ${message.data}");
+
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "${message.notification?.title ?? ''}\n${message.notification?.body ?? ''}",
+            ),
+            action: SnackBarAction(
+              label: "OPEN",
+              onPressed: () => _openURLFromMessage(message),
+            ),
+          ),
+        );
       }
+    });
+
+    // Background → user taps notification
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      debugPrint("📲 Notification Tap (background)");
+      _openURLFromMessage(message);
+    });
+  }
+
+  /// ------------------------------------------------------------
+  /// OPEN URL FROM MESSAGE
+  /// ------------------------------------------------------------
+  Future<void> _openURLFromMessage(RemoteMessage message) async {
+    String url = (message.data['url'] ?? fallbackUrl).toString().trim();
+
+    if (url.isEmpty) {
+      debugPrint("❌ No URL provided in notification");
+      return;
     }
 
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      setState(() => _notification = message);
-    });
+    debugPrint("🌐 Opening URL: $url");
 
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      final url = message.data['url'];
-      if (url != null && url is String) launchUrl(Uri.parse(url));
-    });
+    final Uri uri = Uri.parse(url);
+
+    // Always open in browser — Android & iOS
+    await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
   }
 
-  // ⭐ NEW — simulate notification object
-  void simulateNotification() {
-    setState(() {
-      _notification = RemoteMessage(
-        notification: RemoteNotification(
-          title: "Simulator Test",
-          body: "This is a test notification",
-        ),
-        data: {"url": "https://epcvip.com"},
-      );
-    });
-  }
-  // ⭐ END NEW
-
+  /// ------------------------------------------------------------
+  /// UI ROOT
+  /// ------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: "Red Arrow Loans",
+      navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
-      home: SafeArea(
-        child: Stack(
-          children: [
-            HomeScreen(
-              onTestPressed: simulateNotification, // ⭐ NEW
-            ),
-            if (_notification != null)
-              Positioned(
-                top: 15,
-                left: 0,
-                right: 0,
-                child: InAppNotification(
-                  title: _notification!.notification?.title ?? '',
-                  body: _notification!.notification?.body ?? '',
-                  image: _notification!.notification?.android?.imageUrl ??
-                      _notification!.notification?.apple?.imageUrl,
-                  onPress: () {
-                    final url = _notification!.data['url'];
-                    if (url != null && url is String) launchUrl(Uri.parse(url));
-                  },
-                  onHide: () => setState(() => _notification = null),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  final VoidCallback onTestPressed; // ⭐ NEW
-  HomeScreen({required this.onTestPressed}); // ⭐ NEW
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'WELCOME TO EPCVIP',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black87),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 16),
-            Image.network(
-              "https://www.shutterstock.com/shutterstock/photos/1896951838/display_1500/stock-vector--coins-banknotes-financial-documents-lying-near-government-finance-department-or-tax-office-1896951838.jpg",
-              width: double.infinity,
-              height: 180,
-              fit: BoxFit.contain,
-            ),
-            SizedBox(height: 16),
-            Text(
-              'Get Loans Up to ₹5,00,000 Instantly',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87),
-              textAlign: TextAlign.center,
-            ),
-            Text(
-              '100% Online • No Branch Visit Needed',
-              style: TextStyle(fontSize: 18, color: Colors.black54),
-              textAlign: TextAlign.center,
-            ),
-
-            SizedBox(height: 30),
-            // ⭐ NEW — Test Notification Button
-            ElevatedButton(
-              onPressed: onTestPressed,
-              child: Text("Simulate Notification (iOS Simulator)"),
-            ),
-          ],
-        ),
-      ),
+      home: const HomePage(),
     );
   }
 }

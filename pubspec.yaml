@@ -36,8 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   firebase_core: ^3.15.2
   firebase_messaging: ^15.2.10
-  flutter_local_notifications: ^19.5.0
+  # flutter_local_notifications: ^19.5.0
   url_launcher: ^6.3.2
+  google_fonts: ^4.0.3
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +61,23 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/images/banner.jpg
+    - assets/images/logo.png
+    - assets/images/feature1.png
+    - assets/images/feature2.png
+    - assets/images/feature3.png
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Medium.ttf
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -44,11 +44,15 @@ $fcmUrl = "https://fcm.googleapis.com/v1/projects/$projectId/messages:send";
 $notification = [
     "message" => [
         //"token" => "d5eJcsY7TuGCmAMHxHoxt-:APA91bHzerqr84CQ7MkXCCSZDRDTXBoxi0yvxZLFCA1WeAK_RB1nKo4hfwss1ZPIOIHi1GJAeew2nVvNwPCGDykjCQ3ogPgJByWR79mKdKeyQ2yNTIalkAk",
-        "token" => "dGY_dbhmSuKctKNQqsZW_O:APA91bHRv3CAwebZjxBKsmwC2hG0effp7PAF_2Lbcdj667EYWK0L8U2133fmRr2-noCAYHLCXHcaALSWj075UIfHarNFn5kq8yNh5SxLtYhwbp10GVAHCYg",
-        //"token" => "fKjoH5ZvQ6-X9eRSN4NKH9:APA91bH5zgeGyAOogIg14r-11kemqa9M7EP1UBSIQCIIuVQ6c9ayqdarTwxmOOpajwQueO3MumhHBBgqCkI_eQ6uWJBEUlbAQ9FLJNyYkMIMlzGrtXarqWU",
+        //"token" => "dGY_dbhmSuKctKNQqsZW_O:APA91bHRv3CAwebZjxBKsmwC2hG0effp7PAF_2Lbcdj667EYWK0L8U2133fmRr2-noCAYHLCXHcaALSWj075UIfHarNFn5kq8yNh5SxLtYhwbp10GVAHCYg",
+        //"token" => "dGY_dbhmSuKctKNQqsZW_O:APA91bHRv3CAwebZjxBKsmwC2hG0effp7PAF_2Lbcdj667EYWK0L8U2133fmRr2-noCAYHLCXHcaALSWj075UIfHarNFn5kq8yNh5SxLtYhwbp10GVAHCYg",
+        // iOS simulator token
+        "token" => "e8iGczNqb0XNrgzWZ--qrE:APA91bFABvlX4RAGHN9WKG7LK5Zjw007V52p-gpLGR7QdWohQ85PkaXMsCo-XpDwIQkIyGw1qgUVrXBwbzma_jvdnE8iiY8XDvNsYBOPd4sGKW1PUK7X8Fw",
+        // My Phone Android App FCM
+        // "token" => "dVC7TOUYRL-MFP2uzhEsCl:APA91bG6n1VC1LRgRU5jo7hHY0SHa2fWY5Pb3DPOSXBgTR9iB_ttewWOWsjX5RJmHFsw0HE9w1id5rKhBDiwRENd0i5U1VGPFu9gp_7xtaWrGBzISm2E4eM",
         "notification" => [
-            "title" => "Exclusive Offers",
-            "body"  => "Tap to see your loan offer instantly."
+            "title" => "iOS Exclusive Offers",
+            "body"  => "IIII Tap to see your loan offer instantly."
         ],
 
         // Android settings
